@@ -1,0 +1,10 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.pem
+*.key
+*.tfvars
+*.tfvars.json
+*.retry
+ansible/inventory.ini
