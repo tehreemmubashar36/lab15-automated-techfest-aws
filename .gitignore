@@ -1,0 +1,11 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.pem
+*.key
+*.tfvars
+*.retry
+.env
+aws/
+awscliv2.zip

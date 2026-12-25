@@ -1,0 +1,29 @@
+---
+- name: Configure Tech Fest Web Servers
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Update package list and upgrade packages
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Install Nginx web server
+      apt:
+        name: nginx
+        state: present
+
+    - name: Copy Tech Fest webpage
+      template:
+        src: index.html
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Start and enable Nginx service
+      service:
+        name: nginx
+        state: started
+        enabled: yes
