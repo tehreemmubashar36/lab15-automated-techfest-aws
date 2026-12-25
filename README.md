@@ -2,40 +2,57 @@
 
 ## Project Overview
 
-In this lab, we deployed a Tech Fest website on AWS using Terraform, Ansible and Nginx. Terraform created the infrastructure, while Ansible configured the servers and deployed the website.
+In this lab, we deployed a Tech Fest website on AWS using Terraform, Ansible and Nginx. Terraform was used to create the AWS resources, while Ansible handled server configuration and website deployment.
+
+The website runs on two EC2 instances, with a separate Nginx load balancer to distribute incoming requests between them.
 
 ## Architecture
 
 - One VPC with two public subnets in different Availability Zones.
-- Two EC2 web servers hosting the website.
-- One EC2 instance acting as an Nginx load balancer.
-- An S3 bucket for remote Terraform state storage.
+- Two EC2 instances hosting the website.
+- One EC2 instance working as an Nginx load balancer.
+- An Internet Gateway and route table for internet access.
+- An S3 bucket for storing Terraform state remotely.
 
-## Project Files
+## Technologies Used
 
-- `terraform/` – Creates the AWS infrastructure.
-- `techfest.yml` – Configures the web servers.
-- `loadbalancer.yml` – Configures the load balancer.
-- `inventory.ini` – Stores server connection details.
-- `index.html` – Contains the website.
-- `nginx-lb.conf.j2` – Contains the load balancer template.
+- AWS (EC2, VPC, S3)
+- Terraform
+- Ansible
+- Nginx
+- GitHub
+
+## Project Structure
+
+- `terraform/` – Contains files for creating AWS infrastructure.
+- `ansible/` – Contains inventory, playbooks and Nginx configuration.
+- `index.html` – Contains the Tech Fest website.
+- `.gitignore` – Excludes unnecessary and sensitive files.
 
 ## Design Decisions
 
-We used separate Availability Zones to distribute the web servers. Nginx was chosen because it supports both web hosting and load balancing. Small EC2 instances were used to keep costs low.
+We used two public subnets in different Availability Zones to distribute the web servers. Nginx was selected for hosting the website and handling load balancing. Terraform and Ansible were used to automate infrastructure creation and server configuration. Small EC2 instances helped keep costs low.
 
 ## Deployment Steps
 
-1. Configure AWS credentials, SSH keys and the S3 backend.
-2. Run Terraform init, plan and apply.
-3. Update the Ansible inventory with the new server IPs.
-4. Run both Ansible playbooks.
-5. Open the load balancer's public IP in the browser.
+1. Configure AWS credentials and the required SSH key.
+2. Make sure the S3 backend bucket is available.
+3. Run Terraform init, plan and apply.
+4. Update `ansible/inventory.ini` with the new EC2 public IP addresses and private IPs.
+5. Run the web server playbook:
+
+   `ansible-playbook -i ansible/inventory.ini ansible/techfest.yml`
+
+6. Run the load balancer playbook:
+
+   `ansible-playbook -i ansible/inventory.ini ansible/loadbalancer.yml`
+
+7. Open the load balancer's public IP address in the browser.
 
 ## Testing and Cleanup
 
-We tested the website through the load balancer and verified that requests reached both web servers. We also checked Ansible idempotency and confirmed that Terraform showed no further changes.
+We tested the website through the load balancer and checked that requests reached both web servers. We also verified Ansible idempotency and confirmed that Terraform showed no further changes.
 
-SSH access was restricted to the deployment IP, and private keys and state files were excluded from GitHub.
+SSH access was restricted to the deployment IP, and private keys and Terraform state files were excluded from GitHub.
 
-After testing, we destroyed the infrastructure using Terraform and verified that the EC2 instances were terminated.
+After testing, `terraform destroy` was used to remove the AWS resources. The EC2 instances were also checked in the AWS Console.
