@@ -124,7 +124,7 @@ resource "aws_security_group" "web_sg" {
 
 resource "aws_key_pair" "techfest_key" {
   key_name   = "techfest-key"
-  public_key = file("/home/codespace/.ssh/techfest_key.pub")
+  public_key = file("${path.module}/techfest_key.pub")
 
   tags = {
     Name = "techfest-key"
